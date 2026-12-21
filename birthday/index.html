@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>For cipiiii ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10090f radial-gradient(ellipse at 50% 42%,#412031 0%,#1e101c 44%,#0d080e 85%);min-height:100svh;display:grid;place-items:center;overflow-x:hidden}
+main{position:relative;display:grid;justify-items:center;width:100%;padding:22px 0 32px}
+canvas{width:min(100vw,70svh,720px);aspect-ratio:1;touch-action:pan-y;cursor:grab;mask-image:radial-gradient(ellipse,#000 67%,transparent 73%)}
+canvas:active{cursor:grabbing}
+article{width:min(87vw,480px,63svh);min-width:min(87vw,330px);position:relative;transform:rotate(-2deg);background:linear-gradient(120deg,#fff7e9,#ffe9dd);color:#72213b;padding:clamp(32px,5vh,50px) 8px clamp(24px,4vh,38px);margin-top:-4px;border-radius:4px;box-shadow:0 14px 35px #0007,0 2px 0 #cfaea0;container-type:inline-size}
+article:before,article:after{content:"";position:absolute;inset:8px;border:1px solid #bc7f7b;border-radius:2px;pointer-events:none}
+article:after{inset:11px;border-color:#cf9f9066}
+h1{text-align:center;font:normal 9.25cqw/1.14 Georgia,'Times New Roman',serif;margin:0;letter-spacing:-.04em}
+em{display:block;font-size:.83em;margin-top:.12em;color:#a34357;letter-spacing:-.02em}
+.seal{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:11%;aspect-ratio:1;border-radius:48% 52% 46% 53%;background:linear-gradient(145deg,#d46370,#8a1d39 70%);border:2px solid #ad394d;box-shadow:0 3px 4px #52112455,inset 1px 1px 2px #ffb3a1;z-index:1;display:grid;place-items:center}
+.seal:before{content:"♥";display:grid;place-items:center;width:75%;aspect-ratio:1;border:1px solid #f99b9566;border-radius:50%;box-shadow:inset 1px 2px 3px #590c2a88;font:5.6cqw Georgia;color:#ffbeb1;text-shadow:1px 1px 2px #67122c}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+i{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffd7b8;animation:glow 4s infinite alternate}
+i.star{width:13px;height:18px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@keyframes glow{from{opacity:.12}to{opacity:.8}}
+@media(prefers-reduced-motion:reduce){i{animation:none;opacity:.45}}
+</style></head>
+<body><div id="sky" aria-hidden="true"></div>
+<main>
+<canvas width="780" height="780" role="img" aria-label="A bouquet of pink lilies and cream roses tied with a bow"></canvas>
+<article><div class="seal" aria-hidden="true"></div><h1>Happy 26th Birthday <em>to my beautiful cipiiii :33</em></h1></article>
+</main>
+<script>
+const pink=0xff95b9,ivory=0xffedcf,paper=0xe08aa1
+const {sin,cos,pow,PI,abs,sqrt,max,min}=Math, tau=PI*2
+const clamp=x=>min(1,max(0,x))
+const mix=(a,b,t)=>a+(b-a)*t
+function tint(a,k,b=a,t=0){
+  function channel(s){return min(255,max(0,mix(a>>s&255,b>>s&255,t)*k))|0}
+  return channel(16)<<16|channel(8)<<8|channel(0)
+}
+let points=new Float32Array(8*131072),count,seed
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+function dot(x,y,z,color,start=(y+3.1)/7.6){
+  if(count===points.length){
+    const larger=new Float32Array(count*2)
+    larger.set(points);points=larger
+  }
+  points.set([x,y,z,tint(color,.85+.25*random()),clamp(start)*.78+random()*.065,
+    tau*random(),.4+random()*2.6,0],count)
+  count+=8
+}
+function grid(m,n,fn){
+  for(let i=0;i<=m;i++)for(let j=0;j<n;j++)fn(i/m,j/n)
+}
+// A flower has its own tilted coordinate system. Local Z points out of the bloom.
+function flower(x,y,z,yaw,pitch,size,lily,color,spin){
+  function petal(u,v,h,c){
+    let b=size*(h*cos(pitch)-v*sin(pitch))
+    dot(x+size*u*cos(yaw)+b*sin(yaw),y+size*(v*cos(pitch)+h*sin(pitch)),z+b*cos(yaw)-size*u*sin(yaw),c)
+  }
+  if(lily){
+    for(let i=0;i<6;i++)grid(49,35,(t,s)=>{
+      let a=spin+i*PI/3,w=s*2-1
+      let r=t*(i%2?.96:1.07),side=w*.28*pow(sin(PI*t),.7)*(1+.32*t)
+      let h=.48*sin(2.6*t)+.12*t+.12*w*w*sin(PI*t)+.045*abs(w)+.015*cos(w*14+t*6)
+      let c=tint(tint(pink,.53),.66+.45*t+.13*cos(w*9)+.11*cos(a),color,t)
+      c=tint(c,1,ivory,clamp((abs(w)-.55)*2.5+t*.24))
+      if(t<.6&&random()<.032)c=0x800634
+      petal(r*cos(a)-side*sin(a),r*sin(a)+side*cos(a),h,c)
+    })
+    for(let i=0;i<7;i++)grid(51,10,(t,s)=>{
+      let a=i*2.4,r=i?.29*t*t:0,tip=t>.8
+      let d=(tip?.043:.015)*cos(s*tau),l=tip?(t-.9)*.75:0
+      petal((r+d)*cos(a)-l*sin(a),(r+d)*sin(a)+l*cos(a),.72*t+(tip?.04*sin(s*tau):0),tip?tint(0xe5781a,.82+.25*cos(s*tau)):ivory)
+    })
+  }else{
+    for(let i=0;i<19;i++)grid(size>2?68:17,size>2?160:41,(t,s)=>{
+      let q=(i+1)/19,w=2*s-1,a=spin+2.4*i+w*(1.68-.65*q)
+      let r=(.075+.89*q)*(.56+.44*t*t)*(1-.22*w*w)+.04*w
+      let h=.16+.46*t-.44*q*q-.16*w*w+.027*sin(6*a)*q+.08*sin(t*PI)
+      petal(r*cos(a),r*sin(a),h,tint(color,.38+.55*t+.16*cos(a-2)-.13*w*w+.15*q,ivory,.42*t**9))
+    })
+  }
+}
+function bouquet(){
+  // Pleated wrapper, flared below the knot and scalloped around the rim.
+  for(let layer=0;layer<2;layer++)grid(138,500,(t,s)=>{
+    let a=tau*s+layer*.44+.34*t, edge=abs(2*((s*5)%1)-1)
+    let f=sin(15*a-5*t)+.42*sin(25*a),u=max(0,(t-.22)/.78)
+    let r=(.33+.41*max(0,1-t/.22)+2.21*u**1.35)*(1+.042*f)-layer*.12*u
+    let y=-2.95+3.21*t+(.74*edge+layer*.29)*u**4+.05*f
+    let c=tint(paper,.66+.12*f+.16*cos(a+.65)+.07*cos(5*a)+.12*u,0xffebdf,t>.982?.8:.02)
+    dot(r*sin(a),y,r*cos(a),c)
+  })
+  grid(13,140,(t,s)=>dot(.367*sin(tau*s),-2.33+.19*t,.367*cos(tau*s),tint(ivory,.77+.2*sin(PI*t))))
+  for(let sign of [-1,1]){
+    grid(100,15,(t,s)=>{
+      let a=t*tau
+      dot(sign*(.34-.34*cos(a)),-2.2+.18*sin(a)+.07*(s-.5)+.1*t,.44+.13*sin(2*a)+.1*s,tint(ivory,.83+.18*cos(a)))
+    })
+    grid(65,14,(t,s)=>dot(sign*(.27*t+.11*sin(t*5)+.13*s),-2.18-t*(sign>0?.92:.69)+.05*s,.49+.36*t+.05*sin(t*9),tint(ivory,.86+.13*cos(t*11))))
+  }
+  for(let i=0;i<32;i++)grid(49,17,(t,s)=>{
+    let a=i*2.4,w=(s-.5)*.59*sin(t*PI),r=.48+1.92*t
+    dot(r*sin(a)+w*cos(a),.05+t*(1.3+.65*sin(i*37))-.3*t*t,r*cos(a)-w*sin(a),tint(0x43774a,.5+.45*t+.22*cos(w*14)))
+  })
+  for(let i=0;i<12;i++){
+    let a=i*tau/12+.19
+    flower(1.75*sin(a),1.14+.13*cos(i*3),1.75*cos(a),a,.41,.69,i%3===0,i%3===1?ivory:pink,i*2.1)
+  }
+  for(let i=0;i<7;i++){
+    let a=i*tau/7-.39
+    flower(1.07*sin(a),1.96,1.07*cos(a),a,.88,i%2?.67:.89,i%2===0,i===3?ivory:pink,i+.35)
+  }
+  flower(0,2.29,0,0,1.4,.8,false,ivory,0)
+}
+
+seed=17;count=0;bouquet()
+const sky=document.getElementById('sky')
+for(let j=0;j<130;j++){
+  const star=document.createElement('i')
+  if(j%11===0)star.className='star'
+  star.style.cssText='left:'+random()*100+'%;top:'+random()*100+'%;animation-delay:'+(-8*random())+'s'
+  sky.append(star)
+}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const w=canvas.width,h=w,pixels=new Uint32Array(w*h),depth=new Float32Array(w*h)
+const image=new ImageData(new Uint8ClampedArray(pixels.buffer),w,h)
+let rotation=0,drag=null
+function render(time){
+  const progress=time/3.8,angle=rotation+.48*sin((time-4)*.42)
+  const ca=cos(angle),sa=sin(angle),tilt=.32+.045*sin(time*.65),ct=cos(tilt),st=sin(tilt)
+  const base=w*.15
+  pixels.fill(0);depth.fill(-100)
+  for(let n=0;n<count;n+=8){
+    let x=points[n],y=points[n+1],z=points[n+2],color=points[n+3]|0,size=3
+    let f=clamp((progress-points[n+4])/.155)
+    if(!f || (f<1 && (points[n+4]*137%1) > .06+.94*f**3))continue
+    if(f<1){
+      let d=(1-f)**2,a=points[n+5]+4*d,r=points[n+6]
+      x+=d*r*cos(a);z+=d*r*sin(a);y+=d*(r-1.1)
+      if(f<.78)size=1
+      color=tint(color,.65+.35*f,ivory,1-f)
+    }
+    let u=x*ca+z*sa;z=z*ca-x*sa;x=u
+    let v=y*ct-z*st;z=y*st+z*ct;y=v
+    const scale=base*(1+z*.024)
+    const X=Math.round(w/2+x*scale),Y=Math.round(h/2-y*scale)
+    if(X<0||Y<0||X>w-size||Y>h-size)continue
+    let k=X+Y*w
+    if(depth[k]>z+.09)continue
+    let light=.87+z*.064
+    let c=0xff000000|min(255,(color&255)*light)<<16|min(255,(color>>8&255)*light)<<8|min(255,(color>>16)*light)
+    for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+      let idx=k+i+j*w
+      if(z>depth[idx]){depth[idx]=z;pixels[idx]=c}
+    }
+  }
+
+  ctx.putImageData(image,0,0)
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const start=performance.now()
+function tick(now){
+  render(reduced?4:(now-start)/1000)
+  if(!reduced)requestAnimationFrame(tick)
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e.clientX}
+canvas.onpointermove=e=>{
+  if(drag===null)return
+  rotation+=(e.clientX-drag)*.012;drag=e.clientX
+  if(reduced)render(4)
+}
+canvas.onlostpointercapture=()=>drag=null
+requestAnimationFrame(tick)
+</script></body></html>
