@@ -40,6 +40,13 @@ h2 span{color:#eba6aa}
 .print img{display:block;width:100%;height:auto;background:#dcc6bf}
 .print.tape:after{content:"";width:32%;height:clamp(12px,2vw,24px);position:absolute;top:0;left:50%;transform:translate(-50%,-45%) rotate(-5deg);background:#edb9aebd;box-shadow:0 1px 1px #6d322a22}
 .print:focus-visible,.print:hover{transform:rotate(0) scale(1.03);z-index:2}
+
+#letter{position:relative;margin:clamp(60px,9vw,96px) auto 0;width:min(100%,632px);padding:clamp(36px,6vw,62px) clamp(25px,6vw,62px);text-align:left;background:linear-gradient(125deg,#fff7e9,#ffebdf);color:#552534;font:clamp(17px,2vw,20px)/1.55 Georgia,serif;border-radius:4px;box-shadow:0 14px 35px #0007;outline:1px solid #bd837a;outline-offset:-9px}
+#letter p{margin:0 0 1em}
+#letter p:first-of-type,#letter p:last-child{font-style:italic;font-size:1.35em;color:#962e4a;line-height:1.2}
+#letter p:last-child{text-align:right;margin:0}
+#letter .seal{width:46px;container-type:inline-size}
+#letter .seal:before{font-size:22px}
 #up{font-size:34px;margin-top:44px;color:#f7afb7}
 html:has(dialog[open]){overflow:hidden}
 dialog{background:transparent;border:0;padding:0;color:#fff1e4;text-align:center;max-width:96vw;max-height:98dvh}
@@ -62,6 +69,7 @@ dialog button{font:32px Georgia;width:46px;height:46px}
 <h2>You <span>&amp;</span> me</h2>
 <div id="wall"></div>
 <button hidden id="retry">Photos couldn’t load. Tap to try again.</button>
+<aside id="letter" aria-label="Birthday letter" hidden><div class="seal" aria-hidden="true"></div></aside>
 <button id="up" aria-label="Back to the bouquet">♥</button>
 </section>
 <dialog aria-label="Photo viewer">
@@ -287,6 +295,16 @@ requestAnimationFrame(tick)
   document.body.classList.add('album')
   el('memories').hidden=el('down').hidden=false
   layout();mobile.onchange=layout
+  const note=Uint8Array.from(atob('oiebBv8JjBbQZoPInHVOFQYE3Ml50ZxUskmRCOIC+HdX8YuqxAMdjAch2gaqNBBqDbdv8YjCRZqd9rOo3JXcyfxL8+OBQQ3aNybG12l7BwddxTtCZ+aj05xZWDYB9EqmRvN4ET4vTcR3N1j9WeOMf8t6WO6yZNVi1QcrnOGFrZeHlEy9VYlVj2g58ZYLFoSNUJpE6ifeoU226JMi3gpZ77536WtXx4uPkaucVRgxpkrA5p6GFuCWXCcyklP8TugwKIxhv2XrmNX4VqlesnkOrgdiiyyqSjY8MRyhR4dy8BZHMxh9QkgaC/IUAm8ZIaVOQxU9TqnNU2kUILdJDcvgZwkeqYPYo8qf6m0imN1MkP0IwVS/4FeQjf+YCjvqRBAE0hgVNzgLqjCpRHpEuRB3WXsq5zQcUb54fbwEaTYv7iWHUNYFrNPX8afrje4abwzkBN7IfaIJHCvY8jA61zbfeTpXnB8wuAr7jDtxOcZpyYyrNQRwmr0+MSayjtfDC9IrWqZjucbArKF5RfTPnTD+VR9oVbLqhQ0dBwS2EYBZq6FuMnqNfRlI9rCo2+rjijkFS95k/BYI1UMJXucoPAU7PmhaNvIrgw/JNfNZcS70KEsgMwgBKF0wa7xRo7pAd0zoCRU6obufdTaARWbpa53BkfW7+ETuxWS6amzjO7hqEAaXMlwsDwqZEMQycfX7P73dty5pk/jb7gNYPwdDgyq453b5FwaAp1TV48O/SVkoGIb0ybz4o+fFvKajO21kOUE+UD35KFMGTx8cD8soPBf1opUIJ091lzL7SWVmBTpr0euMIbNkbsZgx0TdRN1/waVhnPXUUu5qg1SIzsjnGW6+Wp0ZLTzgZ+ZHFuL4AsQseYYRZ06U2SHpAByhflyhenOxeu58lM/5eQmBYSmTFZWXTphgfebBsCqd+0RGJ2/GOYaxEx1CzlMvT+U/4DaLnJ+oZzKTWIKkodC3kFcgur5IAOIG0EISga2LT7M2si7NZHe3WVZKcwrcbkC2rA0OMG9HNk4kfEnTRP/QGWl++dMyHKOFZMhrGMnL98wZaqSFCwmgTmvTHKatoumWj5XilhkyBpIA+2Uu1foCBe1oavT+R6w9BiGNgBUHH3mtXFY0MxnpwXcOEH2c4adNWdr1adE/5+x589DSeOnGyAhFjhs7ZhVJ4Vm3nnRRyTUezSJDVNHnW+g9VFarbLNJWWkXWYic7Nyxn2mzVBqrWkrFZHxGtUhgLkVMHVBGPSMVnWtBHcNKBCm+pDUrpxpM6PYqezp426AX27e6cgw='),ch=>ch.charCodeAt(0))
+  crypto.subtle.decrypt({name:'AES-GCM',iv:note.slice(0,12)},key,note.slice(12)).then(data=>{
+    const letter=el('letter')
+    for(const line of JSON.parse(new TextDecoder().decode(data))){
+      const paragraph=document.createElement('p')
+      paragraph.textContent=line
+      letter.append(paragraph)
+    }
+    letter.hidden=false
+  }).catch(()=>{})
   const observer=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting){
       observer.unobserve(e.target);populate(Math.floor(photos.indexOf(e.target)/6))
