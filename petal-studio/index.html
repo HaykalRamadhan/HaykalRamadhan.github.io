@@ -140,7 +140,6 @@ function flower(x,y,z,yaw,pitch,size,lily,color,spin){
       let h=.48*sin(2.6*t)+.12*t+.12*w*w*sin(PI*t)+.045*abs(w)+.015*cos(w*14+t*6)
       let c=tint(tint(pink,.53),.66+.45*t+.13*cos(w*9)+.11*cos(a),color,t)
       c=tint(c,1,ivory,clamp((abs(w)-.55)*2.5+t*.24))
-      if(t<.6&&random()<.032)c=0x800634
       petal(r*cos(a)-side*sin(a),r*sin(a)+side*cos(a),h,c)
     })
     for(let i=0;i<7;i++)grid(51,10,(t,s)=>{
