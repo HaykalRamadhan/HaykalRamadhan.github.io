@@ -22,12 +22,53 @@ i{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffd7b8;an
 i.star{width:13px;height:18px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 @keyframes glow{from{opacity:.12}to{opacity:.8}}
 @media(prefers-reduced-motion:reduce){i{animation:none;opacity:.45}}
-</style></head>
+</style><style>
+body{display:block;background:#10090f}
+#sky{background:radial-gradient(ellipse at 50% 42%,#412031 0%,#1e101c 44%,#0d080e 85%)}
+main{min-height:100svh;align-content:center}
+.album main{padding:12px 0 58px}
+.album canvas{width:min(100vw,63svh,720px)}
+#down{position:absolute;bottom:6px;left:50%;translate:-50%;width:50px;height:46px;color:#f6c9be;cursor:pointer}
+#down:after{content:"";position:absolute;left:17px;top:9px;width:15px;height:15px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+button{background:transparent;border:0;cursor:pointer;padding:0;color:inherit;font:inherit}
+#memories{position:relative;width:min(91%,1040px);margin:auto;text-align:center;color:#fff0dd;padding:48px 0 86px}
+h2{margin:0 0 40px;font:italic normal clamp(42px,6vw,68px) Georgia;letter-spacing:-.05em}
+h2 span{color:#eba6aa}
+#wall{display:grid;gap:clamp(17px,3vw,36px)}
+.strip{display:flex;gap:clamp(12px,2vw,26px);align-items:center}
+.print{min-width:0;position:relative;transform:rotate(var(--a));padding:clamp(4px,.68vw,8px);padding-bottom:clamp(10px,1.6vw,18px);background:#fff5e7;box-shadow:0 8px 18px #08030780;border-radius:2px;transition:transform .25s;cursor:zoom-in}
+.print img{display:block;width:100%;height:auto;background:#dcc6bf}
+.print.tape:after{content:"";width:32%;height:clamp(12px,2vw,24px);position:absolute;top:0;left:50%;transform:translate(-50%,-45%) rotate(-5deg);background:#edb9aebd;box-shadow:0 1px 1px #6d322a22}
+.print:focus-visible,.print:hover{transform:rotate(0) scale(1.03);z-index:2}
+#up{font-size:34px;margin-top:44px;color:#f7afb7}
+html:has(dialog[open]){overflow:hidden}
+dialog{background:transparent;border:0;padding:0;color:#fff1e4;text-align:center;max-width:96vw;max-height:98dvh}
+dialog::backdrop{background:#0b050af5}
+dialog img{display:block;max-width:94vw;max-height:76dvh;touch-action:pan-y pinch-zoom;border:5px solid #fff4e4;margin:auto}
+dialog nav{display:flex;justify-content:center;gap:22px;align-items:center}
+dialog button{font:32px Georgia;width:46px;height:46px}
+#close{display:block;margin-left:auto}
+#retry{padding:12px;color:#ffced4;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.print img{animation:appear .55s ease-out}@keyframes appear{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
 <body><div id="sky" aria-hidden="true"></div>
 <main>
 <canvas width="780" height="780" role="img" aria-label="A bouquet of pink lilies and cream roses tied with a bow"></canvas>
 <article><div class="seal" aria-hidden="true"></div><h1>Happy 26th Birthday <em>to my beautiful cipiiii :33</em></h1></article>
+<button hidden id="down" aria-label="Scroll to our photos"></button>
 </main>
+<section hidden id="memories">
+<h2>You <span>&amp;</span> me</h2>
+<div id="wall"></div>
+<button hidden id="retry">Photos couldn’t load. Tap to try again.</button>
+<button id="up" aria-label="Back to the bouquet">♥</button>
+</section>
+<dialog aria-label="Photo viewer">
+<button id="close" aria-label="Close">×</button>
+<img id="large" alt="">
+<nav><button id="prev" aria-label="Previous photo">‹</button><span aria-live="polite" id="position"></span><button id="next" aria-label="Next photo">›</button></nav>
+</dialog>
 <script>
 const pink=0xff95b9,ivory=0xffedcf,paper=0xe08aa1
 const {sin,cos,pow,PI,abs,sqrt,max,min}=Math, tau=PI*2
@@ -160,7 +201,7 @@ function render(time){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const start=performance.now()
 function tick(now){
-  render(reduced?4:(now-start)/1000)
+  if(window.scrollY<innerHeight)render(reduced?4:(now-start)/1000)
   if(!reduced)requestAnimationFrame(tick)
 }
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e.clientX}
@@ -171,4 +212,86 @@ canvas.onpointermove=e=>{
 }
 canvas.onlostpointercapture=()=>drag=null
 requestAnimationFrame(tick)
+</script><script>
+(async()=>{
+  const token=location.hash.slice(1)
+  if(!/^[\w-]{43}$/.test(token))return
+  const el=id=>document.getElementById(id)
+  const dims=[[1080,810],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,810],[1080,810],[1080,810],[1080,810],[810,1080],[608,1080],[1080,810],[1080,810],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,720],[1080,720],[1080,720],[1080,720],[1080,720],[1080,810],[1080,810],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,810],[608,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810]],wall=el('wall'),box=document.querySelector('dialog')
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+  const packs=new Map(),sources=[]
+  async function load(n){
+    if(!packs.has(n))packs.set(n,(async()=>{
+      const res=await fetch('m'+n+'.bin')
+      if(!res.ok)throw Error()
+      const data=new Uint8Array(await res.arrayBuffer())
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
+      let at=0
+      for(let i=0;i<6;i++){
+        const size=new DataView(plain).getUint32(at);at+=4
+        const k=n*6+i
+        sources[k]=URL.createObjectURL(new Blob([plain.slice(at,at+size)],{type:'image/webp'}))
+        photos[k].firstChild.src=sources[k];at+=size
+      }
+    })().catch(e=>{packs.delete(n);throw e}))
+    return packs.get(n)
+  }
+  const photos=dims.map(([w,h],i)=>{
+    const btn=document.createElement('button'),img=new Image(w,h)
+    img.alt='Memory '+(i+1);img.decoding='async'
+    btn.className='print'+(i%7===0||i%11===4?' tape':'')
+    btn.style.setProperty('--a',[-1.8,2,-1,1.5,-2.1,.9][i%6]+'deg')
+    btn.style.flex=w/h+' 1 0px'
+    btn.append(img)
+    btn.onclick=()=>{box.showModal();view(i)}
+    return btn
+  })
+  const mobile=matchMedia('(max-width:680px)')
+  function layout(){
+    wall.replaceChildren()
+    const featured=[0,7,26,55,60,65]
+    for(let i=0;i<photos.length;){
+      const row=document.createElement('div')
+      row.className='strip'
+      let n=mobile.matches ? (featured.includes(i)?1:2) : 3
+
+      if(i===photos.length-1)n=1
+      row.append(...photos.slice(i,i+n));wall.append(row);i+=n
+    }
+  }
+  let current=0,x
+  async function view(i){
+    const k=current=(i+photos.length)%photos.length
+    el('position').textContent=(k+1)+' / '+photos.length
+    el('large').removeAttribute('src')
+    try{
+      await load(Math.floor(k/6))
+      if(k===current){el('large').src=sources[k];el('large').alt='Memory '+(k+1)}
+    }catch{el('position').textContent='Try again';el('retry').hidden=false}
+  }
+  el('next').onclick=()=>view(current+1)
+  el('prev').onclick=()=>view(current-1)
+  el('close').onclick=()=>box.close()
+  box.onclick=e=>{if(e.target===box)box.close()}
+  box.onkeydown=e=>{if(e.key==='ArrowLeft')view(current-1);if(e.key==='ArrowRight')view(current+1)}
+  el('large').ontouchstart=e=>x=e.touches.length===1?e.touches[0].clientX:null
+  el('large').ontouchend=e=>{if(x!==null&&Math.abs(e.changedTouches[0].clientX-x)>45)view(current+(e.changedTouches[0].clientX<x?1:-1));x=null}
+  const failures=new Set()
+  async function populate(n){
+    try{await load(n);failures.delete(n)}catch{failures.add(n)}
+    el('retry').hidden=!failures.size
+  }
+  el('retry').onclick=()=>failures.forEach(populate)
+  el('down').onclick=()=>el('memories').scrollIntoView()
+  el('up').onclick=()=>window.scrollTo(0,0)
+  document.body.classList.add('album')
+  el('memories').hidden=el('down').hidden=false
+  layout();mobile.onchange=layout
+  const observer=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){
+      observer.unobserve(e.target);populate(Math.floor(photos.indexOf(e.target)/6))
+    }
+  },{rootMargin:'700px'})
+  photos.forEach(p=>observer.observe(p))
+})()
 </script></body></html>
