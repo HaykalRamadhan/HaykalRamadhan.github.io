@@ -56,7 +56,14 @@ dialog nav{display:flex;justify-content:center;gap:22px;align-items:center}
 dialog button{font:32px Georgia;width:46px;height:46px}
 #close{display:block;margin-left:auto}
 #retry{padding:12px;color:#ffced4;text-decoration:underline}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.print img{animation:appear .55s ease-out}@keyframes appear{from{opacity:0}to{opacity:1}}}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .print{opacity:0;translate:0 24px;scale:.97;transition:transform .25s,opacity .45s ease-out var(--wait,0s),translate .55s cubic-bezier(.2,.8,.25,1) var(--wait,0s),scale .55s ease-out var(--wait,0s)}
+  .print:nth-child(2){--wait:65ms}
+  .print:nth-child(3){--wait:130ms}
+  .print.ready.in-view,.print:focus-visible{opacity:1;translate:0;scale:1}
+  .print:focus-visible{transition:none}
+}
 </style>
 </head>
 <body><div id="sky" aria-hidden="true"></div>
@@ -227,10 +234,11 @@ requestAnimationFrame(tick)
   const el=id=>document.getElementById(id)
   const dims=[[1080,810],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,810],[1080,810],[1080,810],[1080,810],[810,1080],[608,1080],[1080,810],[1080,810],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,720],[1080,720],[1080,720],[1080,720],[1080,720],[1080,810],[1080,810],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,810],[608,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[810,1080],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810],[1080,810]],wall=el('wall'),box=document.querySelector('dialog')
   const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
-  const packs=new Map(),sources=[]
-  async function load(n){
-    if(!packs.has(n))packs.set(n,(async()=>{
-      const res=await fetch('m'+n+'.bin')
+  const packs=new Map(),sources=[],previews=[]
+  async function load(n,full=false){
+    const file=(full?'m':'t')+n+'.bin'
+    if(!packs.has(file))packs.set(file,(async()=>{
+      const res=await fetch(file)
       if(!res.ok)throw Error()
       const data=new Uint8Array(await res.arrayBuffer())
       const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
@@ -238,15 +246,18 @@ requestAnimationFrame(tick)
       for(let i=0;i<6;i++){
         const size=new DataView(plain).getUint32(at);at+=4
         const k=n*6+i
-        sources[k]=URL.createObjectURL(new Blob([plain.slice(at,at+size)],{type:'image/webp'}))
-        photos[k].firstChild.src=sources[k];at+=size
+        const url=URL.createObjectURL(new Blob([plain.slice(at,at+size)],{type:'image/webp'}))
+        if(full)sources[k]=url
+        else previews[k]=url
+        at+=size
       }
-    })().catch(e=>{packs.delete(n);throw e}))
-    return packs.get(n)
+    })().catch(e=>{packs.delete(file);throw e}))
+    return packs.get(file)
   }
   const photos=dims.map(([w,h],i)=>{
     const btn=document.createElement('button'),img=new Image(w,h)
     img.alt='Memory '+(i+1);img.decoding='async'
+    img.onload=()=>btn.classList.add('ready')
     btn.className='print'+(i%7===0||i%11===4?' tape':'')
     btn.style.setProperty('--a',[-1.8,2,-1,1.5,-2.1,.9][i%6]+'deg')
     btn.style.flex=w/h+' 1 0px'
@@ -271,11 +282,14 @@ requestAnimationFrame(tick)
   async function view(i){
     const k=current=(i+photos.length)%photos.length
     el('position').textContent=(k+1)+' / '+photos.length
-    el('large').removeAttribute('src')
+    const large=el('large')
+    large.alt='Memory '+(k+1)
+    if(sources[k]||previews[k])large.src=sources[k]||previews[k]
+    else large.removeAttribute('src')
     try{
-      await load(Math.floor(k/6))
-      if(k===current){el('large').src=sources[k];el('large').alt='Memory '+(k+1)}
-    }catch{el('position').textContent='Try again';el('retry').hidden=false}
+      await load(Math.floor(k/6),true)
+      if(k===current)large.src=sources[k]
+    }catch{if(k===current)el('position').textContent='Reopen to retry full size'}
   }
   el('next').onclick=()=>view(current+1)
   el('prev').onclick=()=>view(current-1)
@@ -286,7 +300,14 @@ requestAnimationFrame(tick)
   el('large').ontouchend=e=>{if(x!==null&&Math.abs(e.changedTouches[0].clientX-x)>45)view(current+(e.changedTouches[0].clientX<x?1:-1));x=null}
   const failures=new Set()
   async function populate(n){
-    try{await load(n);failures.delete(n)}catch{failures.add(n)}
+    try{
+      try{await load(n)}catch{await load(n,true)}
+      for(let i=n*6;i<n*6+6;i++){
+        const img=photos[i].firstChild
+        if(!img.src)img.src=previews[i]||sources[i]
+      }
+      failures.delete(n)
+    }catch{failures.add(n)}
     el('retry').hidden=!failures.size
   }
   el('retry').onclick=()=>failures.forEach(populate)
@@ -305,11 +326,21 @@ requestAnimationFrame(tick)
     }
     letter.hidden=false
   }).catch(()=>{})
+  populate(0)
   const observer=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting){
       observer.unobserve(e.target);populate(Math.floor(photos.indexOf(e.target)/6))
     }
-  },{rootMargin:'700px'})
-  photos.forEach(p=>observer.observe(p))
+  },{rootMargin:'1800px 0px'})
+  const reveal=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){
+      e.target.classList.add('in-view')
+      reveal.unobserve(e.target)
+    }
+  },{threshold:.04})
+  photos.forEach((p,i)=>{
+    if(i>=6)observer.observe(p)
+    reveal.observe(p)
+  })
 })()
 </script></body></html>
