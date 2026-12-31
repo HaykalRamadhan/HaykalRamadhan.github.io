@@ -30,6 +30,10 @@ button{cursor:pointer;color:inherit;font:inherit}
 #letter:hover,#letter:focus-visible{background:#562a40}
 [hidden],#clock[hidden]{display:none}
 dialog{width:min(89vw,444px);border:6px double #bc8766;padding:32px 26px;color:#702b3b;background:linear-gradient(135deg,#fff8e4,#ffdfcc);box-shadow:0 20px 80px #08051a;border-radius:5px}
+dialog{max-height:88dvh;overflow:hidden;padding:0}
+#message{overflow-y:auto;max-height:calc(88dvh - 12px);box-sizing:border-box;padding:32px clamp(18px,5vw,26px) 32px;overscroll-behavior:contain}
+#message #note p:not(:only-child):nth-child(-n+2){text-align:left;font-size:clamp(17px,4.6vw,19px);line-height:1.55}
+dialog #close{z-index:1;background:#fff0db;border-radius:50%}
 dialog::backdrop{background:#080418ba;backdrop-filter:blur(6px)}
 dialog p{color:inherit;font-size:19px;line-height:1.5;margin:16px 0}
 #close{position:absolute;right:6px;top:4px;background:none;border:0;font-size:28px;width:40px;height:40px}
@@ -60,10 +64,10 @@ footer{gap:6px;max-width:100%;letter-spacing:normal}
 <div id="status" role="status"></div></footer>
 </main>
 <dialog aria-label="Letter for cipiiii">
-<button id="close" aria-label="Close letter">×</button><div class="seal">♥</div>
+<button id="close" aria-label="Close letter">×</button><div id="message" tabindex="0"><div class="seal">♥</div>
 <p>My beautiful cipiiii,</p>
 <div id="note"><p>I wrote you a little something for the first minute of 2027. Come back at midnight, bebee ♡</p></div>
-</dialog>
+</div></dialog>
 <script>
 const $=id=>document.getElementById(id)
 const preview=new URLSearchParams(location.search).get('preview')==='10'
@@ -82,17 +86,17 @@ function tick(){
     digits.forEach((el,i)=>el.textContent=String(parts[i]).padStart(2,'0'))
   }else if(!arrived){
     arrived=true
-    if($("note").parentElement.open)$("note").parentElement.close()
+    if($('note').closest('dialog').open)$('note').closest('dialog').close()
     $('clock').hidden=true
     $('headline').textContent='Happy New Year!'
     $('name').textContent='To my beautiful cipiiii :33'
     $('letter').querySelector('span').textContent='Open your letter'
-    $('note').innerHTML=`<p>If I could pause the sky for a second, I’d do it right when the fireworks start, just so I could watch your face light up.</p><p>Here’s to more late night talks, more silly pictures, and more ordinary days that turn into my favorite memories because you’re in them.</p><p>I love you, bebee. Happy 2027 ♡</p><p>Always yours,<br>Haykal</p>`
+    $('note').innerHTML=`<p>I know life hasn't been particularly kind to you lately, and I know how exhausting it can be to keep going when everything feels heavy. But before I wish you a Happy New Year, I want you to know how incredibly proud I am of you for making it this far. You don't have to enter this year with everything figured out. It's okay to feel lost, to rest, to cry, and to take your time. I wish you could see yourself through my eyes, even just for a moment, so you could understand how precious you are to me. You don't have to be okay to be loved, bebee.</p><p>I can't promise that 2027 will be an easy year, but I want to be there for you through the difficult days just as much as the beautiful ones. I hope this year is gentler with you, brings you the peace you've been longing for, and gives you countless little reasons to smile again. Whatever happens, you don't have to face everything alone. Let's take it one day at a time, together. Happy New Year, bebee. Here's to another year of choosing you, loving you, and growing alongside you. ♡</p><p>Always yours,<br>Haykal</p>`
     finale()
   }
 }
-$('letter').onclick=()=>{tick();$('note').parentElement.showModal()}
-$('close').onclick=()=>$('note').parentElement.close()
+$('letter').onclick=()=>{tick();$('note').closest('dialog').showModal();$('message').scrollTop=0}
+$('close').onclick=()=>$('note').closest('dialog').close()
 
 let audio,master,noise,enabled=false
 let song=null,track=null,loading=false,finished=false
