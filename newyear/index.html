@@ -57,11 +57,17 @@ dialog p{color:inherit;font-size:19px;line-height:1.5;margin:16px 0}
 <dialog aria-label="Letter for cipiiii">
 <button id="close" aria-label="Close letter">×</button><div class="seal">♥</div>
 <p>My beautiful cipiiii,</p>
-<div id="note"><p>I wrote you a little something for the first minute of 2027. Come back at midnight, sayang ♡</p></div>
+<div id="note"><p>I wrote you a little something for the first minute of 2027. Come back at midnight, bebee ♡</p></div>
 </dialog>
 <script>
 const $=id=>document.getElementById(id)
-const target=Date.parse('2027-01-01T00:00:00+07:00')
+const preview=new URLSearchParams(location.search).get('preview')==='10'
+if(preview){
+  document.querySelector('.date').textContent='Preview · 10 seconds'
+  $('clock').setAttribute('aria-label','Preview countdown')
+  document.title='Preview · Midnight with you'
+}
+const target=preview ? Date.now()+10000 : Date.parse('2027-01-01T00:00:00+07:00')
 const digits=document.querySelectorAll('#clock div span:first-child')
 let arrived=false
 function tick(){
@@ -76,7 +82,7 @@ function tick(){
     $('headline').textContent='Happy New Year!'
     $('name').textContent='To my beautiful cipiiii :33'
     $('letter').querySelector('span').textContent='Open your letter'
-    $('note').innerHTML=`<p>If I could pause the sky for a second, I’d do it right when the fireworks start, just so I could watch your face light up.</p><p>Here’s to more late-night talks, more silly pictures, and more ordinary days that turn into my favorite memories because you’re in them.</p><p>I love you, sayang. Happy 2027 ♡</p><p>Always yours,<br>Haykal</p>`
+    $('note').innerHTML=`<p>If I could pause the sky for a second, I’d do it right when the fireworks start, just so I could watch your face light up.</p><p>Here’s to more late-night talks, more silly pictures, and more ordinary days that turn into my favorite memories because you’re in them.</p><p>I love you, bebee. Happy 2027 ♡</p><p>Always yours,<br>Haykal</p>`
     finale()
   }
 }
