@@ -35,6 +35,12 @@ dialog p{color:inherit;font-size:19px;line-height:1.5;margin:16px 0}
 #close{position:absolute;right:6px;top:4px;background:none;border:0;font-size:28px;width:40px;height:40px}
 .seal{margin:auto;width:52px;height:52px;border-radius:48% 52% 47% 53%;background:linear-gradient(130deg,#e17172,#861733);box-shadow:0 3px 5px #72213b55;border:4px double #f79785;color:#ffddae;font-size:22px;line-height:44px}
 @media(max-height:600px){.date{top:4%}footer{bottom:3%}main{padding:48px 0 56px}h1{font-size:min(20vh,30vw)}}
+footer{gap:6px;max-width:100%;letter-spacing:normal}
+#pick{border:1px solid #e2a88266;border-radius:32px;padding:12px 15px;background:#0b091da8;font:14px Arial,sans-serif}
+#pick:hover,#pick:focus-visible{background:#53283f}
+#status{position:absolute;bottom:100%;width:100%;font:13px/1.3 Arial,sans-serif;color:#ffe2bd;background:#10091ed9;border-radius:12px}
+#status:not(:empty){padding:4px}
+@media(max-height:650px){main{min-height:560px;padding-bottom:88px}footer{bottom:8px}}
 </style>
 </head>
 <body>
@@ -52,7 +58,10 @@ dialog p{color:inherit;font-size:19px;line-height:1.5;margin:16px 0}
 <button id="letter" aria-haspopup="dialog">
 <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="2" width="24" height="16" rx="2" fill="#ffe2b8"/><path d="M1 3L13 12 25 3M2 17L10 10M24 17L16 10" fill="none" stroke="#b67158"/><path fill="#b62c4b" d="M13 14C4 8 12 6 13 9C14 6 22 8 13 14"/></svg>
 <span>Open at midnight</span></button>
-<footer><button id="sound" aria-pressed="false" style="display:flex;align-items:center;gap:9px;padding:12px 18px;border:0;background:#0b091d99;border-radius:32px;font:14px Arial,sans-serif"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M2 7H6L11 3V17L6 13H2Z"/><path id="waves" d="M14 8L19 13M19 8L14 13"/></svg><span style="font:inherit;color:inherit">Sound off</span></button></footer>
+<footer><button id="sound" aria-pressed="false" style="display:flex;align-items:center;gap:9px;padding:12px 18px;border:0;background:#0b091d99;border-radius:32px;font:14px Arial,sans-serif"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M2 7H6L11 3V17L6 13H2Z"/><path id="waves" d="M14 8L19 13M19 8L14 13"/></svg><span style="font:inherit;color:inherit">Sound off</span></button>
+<button id="pick" title="Play a song from this device only">♫ Choose song</button>
+<input type="file" id="file" hidden accept="audio/*,.m4a,.mp3,.wav">
+<div id="status" role="status"></div></footer>
 </main>
 <dialog aria-label="Letter for cipiiii">
 <button id="close" aria-label="Close letter">×</button><div class="seal">♥</div>
@@ -90,8 +99,25 @@ $('letter').onclick=()=>{tick();$('note').parentElement.showModal()}
 $('close').onclick=()=>$('note').parentElement.close()
 
 let audio,master,noise,enabled=false
-$('sound').onclick=async()=>{
-  try{
+let song=null,track=null,selection=0
+function playSong(){
+  if(!song||!enabled||!arrived||track||audio.state!=='running')return
+  const source=audio.createBufferSource(),gain=audio.createGain()
+  source.buffer=song
+  gain.gain.value=.78
+  source.connect(gain).connect(master)
+  source.onended=()=>{
+    if(track!==source)return
+    track=null
+    song=null
+    $('pick').textContent='♫ Choose song'
+  }
+  track=source
+  source.start()
+  $('status').textContent=''
+  $('pick').textContent='♫ Change song'
+}
+function initAudio(){
     if(!audio){
       audio=new (window.AudioContext||window.webkitAudioContext)()
       master=audio.createGain();master.connect(audio.destination)
@@ -99,17 +125,54 @@ $('sound').onclick=async()=>{
       const samples=noise.getChannelData(0)
       for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1
     }
-    if(!enabled)await audio.resume()
-    enabled=!enabled && audio.state==='running'
+}
+$('pick').onclick=()=>{
+  try{
+    initAudio()
+    audio.resume().catch(()=>{})
+    $('file').click()
+  }catch{$('status').textContent='Audio unavailable on this device'}
+}
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  if(!file)return
+  $('file').value=''
+  const id=++selection
+  $('status').textContent='Loading on this device…'
+  try{
+    const decoded=await audio.decodeAudioData(await file.arrayBuffer())
+    if(id!==selection)return
+    if(track)track.stop()
+    track=null
+    song=decoded
+    $('pick').textContent='♫ Change song'
+    if(!enabled)await setSound(true)
+    $('status').textContent=enabled?'Song ready on this device':'Tap Sound to play'
+    playSong()
+  }catch{
+    if(id===selection)$('status').textContent='Couldn’t play this file. Try MP3 or M4A.'
+  }
+}
+$('sound').onclick=()=>setSound(!enabled)
+async function setSound(on){
+  try{
+    initAudio()
+    if(on)await audio.resume()
+    enabled=on && audio.state==='running'
     master.gain.setTargetAtTime(enabled?1:0,audio.currentTime,.008)
     $('sound').setAttribute('aria-pressed',enabled)
     $('sound').querySelector('span').textContent=enabled?'Sound on':'Sound off'
     $('waves').setAttribute('d',enabled?'M14 7Q17 10 14 13M16 4Q22 10 16 16':'M14 8L19 13M19 8L14 13')
     if(enabled) effect(0,.16,740,.025,1080)
+    if(song&&!track){
+      $('status').textContent=enabled?'Song ready on this device':'Tap Sound to play'
+      playSong()
+    }
   }catch{$('sound').querySelector('span').textContent='Sound unavailable'}
 }
 function effect(delay,duration,hz,volume,end){
   if(!enabled||document.hidden)return
+  if(track)volume*=.28
   const t=audio.currentTime+delay,g=audio.createGain()
   const src=end?audio.createOscillator():audio.createBufferSource()
   if(end){
@@ -192,7 +255,7 @@ function launch(now){
   effect(0,.84,550+rand()*250,.018,1450)
   effect(0,.72,2200,.045)
 }
-function finale(){next=performance.now()}
+function finale(){next=performance.now();playSong()}
 function line(x,y,X,Y,color,width){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()
 }
