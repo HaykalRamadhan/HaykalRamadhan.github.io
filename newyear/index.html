@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0c0b21">
+<title>Midnight with you ♡ 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a091d;color:#ffedcd;text-align:center;font-family:Georgia,'Times New Roman',serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{isolation:isolate;position:relative;min-height:max(100svh,520px);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:64px 0 88px;text-shadow:0 2px 16px #160c23}
+small,footer,.unit,.date{font:500 clamp(9px,1.25vh,12px) Arial,sans-serif;text-transform:uppercase;letter-spacing:.26em}
+.date,footer{position:absolute;display:flex;align-items:center;gap:14px}
+.date{top:6%;color:#ffd9b3}
+.date:before,.date:after{content:"";width:clamp(25px,5vw,72px);height:1px;background:linear-gradient(90deg,transparent,#d59a72)}
+.date:after{transform:rotate(180deg)}
+footer{bottom:4%;text-transform:none;letter-spacing:.08em;font-size:13px;color:#eecfcd;gap:9px}
+footer span{font-size:22px;color:#ffc38b}
+h1{font-size:min(32vw,22svh,220px);font-weight:400;line-height:1;letter-spacing:-.045em;margin:0;padding-right:.045em;color:#ffe2a8;background:linear-gradient(#ffce89 6%,#fff4d8 39%,#ffc683 72%,#da8963);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #ff925839)}
+h2{font-size:clamp(27px,min(7.6vw,5.2svh),58px);font-style:italic;font-weight:400;margin:0 0 -.04em;color:#ffe6d3}
+p{font-size:clamp(20px,min(5.6vw,3.3svh),36px);margin:.35em 0 0;font-style:italic;color:#ffd4c8}
+#clock{display:flex;align-items:flex-start;margin:clamp(24px,5svh,58px) 0 0;font-size:clamp(37px,min(12vw,7.4svh),78px);line-height:1;font-variant-numeric:tabular-nums}
+#clock div{width:1.78em}
+.unit{display:block;margin-top:11px;font-size:clamp(9px,1.3svh,13px);color:#ffd4be;letter-spacing:.2em}
+b{font-size:.62em;line-height:1.35;font-weight:400;color:#f1a687}
+button{cursor:pointer;color:inherit;font:inherit}
+#letter{margin-top:clamp(28px,5svh,60px);display:flex;align-items:center;gap:12px;background:#29152ccc;border:1px solid #e2a8829e;box-shadow:0 6px 30px #13081d66,inset 0 0 16px #e6917020;border-radius:40px;padding:13px 23px;font:15px Georgia,serif;letter-spacing:.02em}
+#letter:hover,#letter:focus-visible{background:#562a40}
+[hidden],#clock[hidden]{display:none}
+dialog{width:min(89vw,444px);border:6px double #bc8766;padding:32px 26px;color:#702b3b;background:linear-gradient(135deg,#fff8e4,#ffdfcc);box-shadow:0 20px 80px #08051a;border-radius:5px}
+dialog::backdrop{background:#080418ba;backdrop-filter:blur(6px)}
+dialog p{color:inherit;font-size:19px;line-height:1.5;margin:16px 0}
+#close{position:absolute;right:6px;top:4px;background:none;border:0;font-size:28px;width:40px;height:40px}
+.seal{margin:auto;width:52px;height:52px;border-radius:48% 52% 47% 53%;background:linear-gradient(130deg,#e17172,#861733);box-shadow:0 3px 5px #72213b55;border:4px double #f79785;color:#ffddae;font-size:22px;line-height:44px}
+@media(max-height:600px){.date{top:4%}footer{bottom:3%}main{padding:48px 0 56px}h1{font-size:min(20vh,30vw)}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas>
+<main>
+<div class="date">01 Jan 2027 &nbsp;·&nbsp; 00:00 WIB</div>
+<h2 id="headline" aria-live="polite">Counting down to</h2>
+<h1>2027</h1>
+<p id="name">with you, cipiiii ♡</p>
+<section id="clock" role="timer" aria-label="Time until New Year in Jakarta">
+<div><span>00</span><span class="unit">Hours</span></div><b>:</b>
+<div><span>00</span><span class="unit">Minutes</span></div><b>:</b>
+<div><span>00</span><span class="unit">Seconds</span></div>
+</section>
+<button id="letter" aria-haspopup="dialog">
+<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="2" width="24" height="16" rx="2" fill="#ffe2b8"/><path d="M1 3L13 12 25 3M2 17L10 10M24 17L16 10" fill="none" stroke="#b67158"/><path fill="#b62c4b" d="M13 14C4 8 12 6 13 9C14 6 22 8 13 14"/></svg>
+<span>Open at midnight</span></button>
+<footer><button id="sound" aria-pressed="false" style="display:flex;align-items:center;gap:9px;padding:12px 18px;border:0;background:#0b091d99;border-radius:32px;font:14px Arial,sans-serif"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M2 7H6L11 3V17L6 13H2Z"/><path id="waves" d="M14 8L19 13M19 8L14 13"/></svg><span style="font:inherit;color:inherit">Sound off</span></button></footer>
+</main>
+<dialog aria-label="Letter for cipiiii">
+<button id="close" aria-label="Close letter">×</button><div class="seal">♥</div>
+<p>My beautiful cipiiii,</p>
+<div id="note"><p>I wrote you a little something for the first minute of 2027. Come back at midnight, sayang ♡</p></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id)
+const target=Date.parse('2027-01-01T00:00:00+07:00')
+const digits=document.querySelectorAll('#clock div span:first-child')
+let arrived=false
+function tick(){
+  const left=Math.max(0,Math.ceil((target-Date.now())/1000))
+  if(left){
+    const parts=[Math.floor(left/3600),Math.floor(left/60)%60,left%60]
+    digits.forEach((el,i)=>el.textContent=String(parts[i]).padStart(2,'0'))
+  }else if(!arrived){
+    arrived=true
+    if($("note").parentElement.open)$("note").parentElement.close()
+    $('clock').hidden=true
+    $('headline').textContent='Happy New Year!'
+    $('name').textContent='To my beautiful cipiiii :33'
+    $('letter').querySelector('span').textContent='Open your letter'
+    $('note').innerHTML=`<p>If I could pause the sky for a second, I’d do it right when the fireworks start, just so I could watch your face light up.</p><p>Here’s to more late-night talks, more silly pictures, and more ordinary days that turn into my favorite memories because you’re in them.</p><p>I love you, sayang. Happy 2027 ♡</p><p>Always yours,<br>Haykal</p>`
+    finale()
+  }
+}
+$('letter').onclick=()=>{tick();$('note').parentElement.showModal()}
+$('close').onclick=()=>$('note').parentElement.close()
+
+let audio,master,noise,enabled=false
+$('sound').onclick=async()=>{
+  try{
+    if(!audio){
+      audio=new (window.AudioContext||window.webkitAudioContext)()
+      master=audio.createGain();master.connect(audio.destination)
+      noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate)
+      const samples=noise.getChannelData(0)
+      for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1
+    }
+    if(!enabled)await audio.resume()
+    enabled=!enabled && audio.state==='running'
+    master.gain.setTargetAtTime(enabled?1:0,audio.currentTime,.008)
+    $('sound').setAttribute('aria-pressed',enabled)
+    $('sound').querySelector('span').textContent=enabled?'Sound on':'Sound off'
+    $('waves').setAttribute('d',enabled?'M14 7Q17 10 14 13M16 4Q22 10 16 16':'M14 8L19 13M19 8L14 13')
+    if(enabled) effect(0,.16,740,.025,1080)
+  }catch{$('sound').querySelector('span').textContent='Sound unavailable'}
+}
+function effect(delay,duration,hz,volume,end){
+  if(!enabled||document.hidden)return
+  const t=audio.currentTime+delay,g=audio.createGain()
+  const src=end?audio.createOscillator():audio.createBufferSource()
+  if(end){
+    src.frequency.setValueAtTime(hz,t)
+    src.frequency.exponentialRampToValueAtTime(end,t+duration)
+    src.connect(g)
+  }else{
+    src.buffer=noise
+    const filter=audio.createBiquadFilter()
+    filter.type='lowpass';filter.frequency.value=hz
+    src.connect(filter).connect(g)
+  }
+  g.gain.setValueAtTime(0,t)
+  g.gain.linearRampToValueAtTime(volume,t+.008)
+  g.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  g.connect(master);src.start(t);src.stop(t+duration)
+}
+const sky=$('sky').getContext('2d'),ctx=$('lights').getContext('2d')
+const rand=Math.random,tau=2*Math.PI
+let w,h,stars=[],shots=[],next=0,side=1
+function glow(c,x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,color);g.addColorStop(1,'transparent')
+  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+}
+function landscape(){
+  w=innerWidth;h=innerHeight
+  const scale=Math.min(devicePixelRatio||1,2)
+  for(const c of [sky,ctx]){
+    c.canvas.width=w*scale;c.canvas.height=h*scale;c.scale(scale,scale)
+  }
+  const g=sky.createLinearGradient(0,0,0,h)
+  for(const [pos,col] of [[0,'#080b22'],[.38,'#201837'],[.65,'#482342'],[.81,'#c06462'],[.84,'#ffae75'],[.841,'#63364e'],[1,'#090e25']])g.addColorStop(pos,col)
+  sky.fillStyle=g;sky.fillRect(0,0,w,h)
+  glow(sky,w*.5,h*.85,h*.32,'#ff906755')
+  stars=[]
+  for(let i=0;i<w*h/850;i++){
+    const x=rand()*w,y=rand()*h*.8,r=rand()**4*1.3+.3
+    sky.fillStyle='rgba(255,222,189,'+(.18+rand()*.62)+')'
+    sky.beginPath();sky.arc(x,y,r,0,tau);sky.fill()
+    if(r>1.34)stars.push({x,y,r:2+rand()*4})
+  }
+  // Overlapping ridges and the shoreline
+  for(let j=0;j<4;j++){
+    sky.fillStyle=['#71384f','#472441','#281931','#110f24'][j]
+    sky.beginPath();sky.moveTo(0,h*.842)
+    let rough=0
+    for(let x=0;x<=w;x++){
+      rough=.96*rough+(rand()-.5)*1.65
+      const y=.797+.013*j-(.16-.023*j)*Math.abs(2*x/w-1)+.013*Math.sin(x/55+j*5)+.006*Math.cos(x/22+j)
+      sky.lineTo(x,Math.min(.84*h,h*y+rough))
+    }
+    sky.lineTo(w,h*.842);sky.fill()
+  }
+  for(let i=0;i<w*.35;i++){
+    const x=rand()*w,y=h*(.84-rand()**2*(.009+.042*Math.abs(2*x/w-1)))
+    glow(sky,x,y,5,'#ff8a39aa');sky.fillStyle='#ffda95';sky.fillRect(x,y,rand()*2+.4,1.2)
+    for(let k=0;k<9;k++){
+      sky.fillStyle='rgba(255,176,110,'+rand()*.35+')'
+      sky.fillRect(x+(rand()-.5)*9,h*(.843+rand()**3*.12),rand()*5,1)
+    }
+  }
+  for(let i=0;i<w*2;i++){
+    sky.fillStyle=rand()<.5?'#ffca9c18':'#090b2233'
+    sky.fillRect(rand()*w,h*(.843+rand()*.16),rand()*30,1)
+  }
+  shots=[]
+}
+landscape();addEventListener('resize',landscape)
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+function launch(now){
+  side=-side
+  const x=w*(.5+side*(.22+rand()*.2)),y=h*(.105+rand()*(w<h?.13:.34))
+  const color=['#ffc274','#ff829b','#b7a6ff','#ffe3a0','#ff9981'][Math.floor(rand()*5)]
+  const sparks=Array.from({length:146},(_,i)=>{
+    const a=i*2.4,r=Math.sqrt(rand())*Math.min(w*.28,h*.24)
+    return [Math.cos(a)*r,Math.sin(a)*r,.75+rand()*.55]
+  })
+  shots.push({x,y,color,sparks,start:now,burst:false})
+  effect(0,.84,550+rand()*250,.018,1450)
+  effect(0,.72,2200,.045)
+}
+function finale(){next=performance.now()}
+function line(x,y,X,Y,color,width){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()
+}
+function frame(now){
+  ctx.clearRect(0,0,w,h)
+  for(const {x,y,r} of stars){
+    ctx.globalAlpha=calm.matches ? .33:.38+.34*Math.sin(x+now*.0016)
+    line(x-r,y,x+r,y,'#ffd098',.8);line(x,y-r*1.45,x,y+r*1.45,'#ffe8c3',.8)
+  }
+  ctx.globalAlpha=1
+  if(arrived&&now>=next&&!document.hidden){
+    launch(now);next=now+(calm.matches?3000:450+rand()*360)
+  }
+  shots=shots.filter(s=>now-s.start<3350)
+  ctx.globalCompositeOperation='lighter'
+  for(const s of shots){
+    const {x,y,color,sparks}=s,t=(now-s.start)/1000-.85
+    if(t<0){
+      const Y=y+(h*.84-y)*(t/.85)**2,X=x-sideOffset(x)*t
+      if(!calm.matches){
+        glow(ctx,X,Y,9,'#ffc975')
+        const trail=ctx.createLinearGradient(X,Y,X,Y+60)
+        trail.addColorStop(0,'#ffdc99');trail.addColorStop(1,'transparent')
+        line(X,Y,X-sideOffset(x)*.12,Y+60,trail,2)
+      }
+      continue
+    }
+    if(!s.burst){
+      s.burst=true
+      if(t<.2){
+        effect(.04,1.7,330,.58);effect(.04,.68,112,.14,34);effect(.04,.24,4000,.13)
+        for(let i=0;i<17;i++)effect(.22+rand()*.92,.05+rand()*.08,6500,.035+rand()*.04)
+      }
+    }
+    const alpha=calm.matches ? .42:1
+    ctx.globalAlpha=alpha*Math.max(0,1-t*1.6)*.34
+    glow(ctx,x,y,100,color)
+    const d=1-Math.exp(-2.5*t),prev=1-Math.exp(-2.5*Math.max(0,t-.17))
+    for(const [vx,vy,life] of sparks){
+      const fade=Math.max(0,1-t/(life*1.9))
+      if(!fade)continue
+      ctx.globalAlpha=alpha*Math.sqrt(fade)*(.88+.12*Math.cos(vx+t*14))
+      const X=x+vx*d,Y=y+vy*d+32*t*t
+      line(x+vx*prev,y+vy*prev+32*Math.max(0,t-.17)**2,X,Y,color,1.65)
+      ctx.fillStyle='#fff1c8';ctx.fillRect(X-1,Y-1,2,2)
+      ctx.globalAlpha*=.21
+      ctx.fillStyle=color;ctx.fillRect(X-2.5,Y-2.5,5,5)
+      const tail=Math.max(0,t-.36),trail=1-Math.exp(-2.5*tail)
+      line(x+vx*trail,y+vy*trail+32*tail*tail,X,Y,color,2.2)
+    }
+    ctx.globalAlpha=1
+  }
+  ctx.globalCompositeOperation='source-over'
+  requestAnimationFrame(frame)
+}
+function sideOffset(x){return (w*.5-x)*.24}
+tick();setInterval(tick,200);document.addEventListener('visibilitychange',tick)
+requestAnimationFrame(frame)
+</script></body></html>
